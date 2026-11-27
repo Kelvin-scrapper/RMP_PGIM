@@ -206,6 +206,7 @@ def _download_pdf(downloads_dir: str) -> str:
         if not link:
             raise RuntimeError("[scraper] Datasheet link not found on page")
 
+        href = link.get_attribute("href")
         _scroll_to(driver, link)
         _click(driver, link)
         _delay(5, 7)
@@ -213,11 +214,16 @@ def _download_pdf(downloads_dir: str) -> str:
         new_window = next(
             (h for h in driver.window_handles if h != original_window), None
         )
-        if not new_window:
-            raise RuntimeError("[scraper] New tab did not open")
-
-        driver.switch_to.window(new_window)
-        print(f"[scraper] Switched to: {driver.current_url}")
+        if new_window:
+            driver.switch_to.window(new_window)
+            print(f"[scraper] Switched to: {driver.current_url}")
+        elif href:
+            # Headless Chrome may block target=_blank popups — open href directly
+            print(f"[scraper] No new tab; navigating to {href}")
+            driver.get(href)
+            _delay(5, 7)
+        else:
+            raise RuntimeError("[scraper] New tab did not open and link has no href")
 
         _dismiss_modal(driver)
         result = _extract_pdf_blob(driver, abs_dir)

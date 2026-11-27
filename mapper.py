@@ -9,7 +9,7 @@ Responsibility: EXTRACT + TRANSFORM.
 Raw file layout (PDF, ~2 pages):
   Page 1: Portfolio Statistics table (Fund vs Bench, 15 rows each)
   Page 1: Side-by-side Country Breakdown / Currency Breakdown table
-  194 series total → loaded from headers.json
+  204 series total → loaded from headers.json
 
 Output: 2 header rows (codes, descriptions) + data rows, one row per period.
 """
@@ -26,7 +26,7 @@ import pdfplumber
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-# 194 series → load from headers.json
+# 204 series → load from headers.json
 with open(os.path.join(os.path.dirname(__file__), "headers.json"), encoding="utf-8") as _f:
     COLUMN_HEADERS = json.load(_f)
 
@@ -36,7 +36,7 @@ _MONTH_MAP = {
     "september": "09", "october": "10", "november": "11", "december": "12",
 }
 
-# ── Full data mapping (194 series) ────────────────────────────────────────────
+# ── Full data mapping (204 series) ────────────────────────────────────────────
 PGIM_DATA_MAPPING = [
     # Portfolio Statistics — Fund
     {"CODE": "RMP.PGIM.PORTSTAT.FUND.TOTALNETASSET.M",  "VALUE": lambda d: d.get("Portfolio Statistics", {}).get("Total Net Assets ($ millions)", ["", ""])[0]},
@@ -111,6 +111,10 @@ PGIM_DATA_MAPPING = [
     {"CODE": "RMP.PGIM.COUNTRY.FUND.SAU.M",         "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("Saudi Arabia", ["", ""])[0]},
     {"CODE": "RMP.PGIM.COUNTRY.FUND.UGA.M",         "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("Uganda", ["", ""])[0]},
     {"CODE": "RMP.PGIM.COUNTRY.FUND.PRY.M",         "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("Paraguay", ["", ""])[0]},
+    {"CODE": "RMP.PGIM.COUNTRY.FUND.BEN.M",         "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("Benin", ["", ""])[0]},
+    {"CODE": "RMP.PGIM.COUNTRY.FUND.EU.M",          "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("European Union", ["", ""])[0]},
+    {"CODE": "RMP.PGIM.COUNTRY.FUND.GHA.M",         "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("Ghana", ["", ""])[0]},
+    {"CODE": "RMP.PGIM.COUNTRY.FUND.UZB.M",         "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("Uzbekistan", ["", ""])[0]},
     # Country Breakdown — Bench
     {"CODE": "RMP.PGIM.COUNTRY.BENCH.USA.M",         "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("United States", ["", ""])[1]},
     {"CODE": "RMP.PGIM.COUNTRY.BENCH.NONUSA.M",      "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("Non-U.S.", ["", ""])[1]},
@@ -152,6 +156,10 @@ PGIM_DATA_MAPPING = [
     {"CODE": "RMP.PGIM.COUNTRY.BENCH.SAU.M",         "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("Saudi Arabia", ["", ""])[1]},
     {"CODE": "RMP.PGIM.COUNTRY.BENCH.UGA.M",         "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("Uganda", ["", ""])[1]},
     {"CODE": "RMP.PGIM.COUNTRY.BENCH.PRY.M",         "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("Paraguay", ["", ""])[1]},
+    {"CODE": "RMP.PGIM.COUNTRY.BENCH.BEN.M",         "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("Benin", ["", ""])[1]},
+    {"CODE": "RMP.PGIM.COUNTRY.BENCH.EU.M",          "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("European Union", ["", ""])[1]},
+    {"CODE": "RMP.PGIM.COUNTRY.BENCH.GHA.M",         "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("Ghana", ["", ""])[1]},
+    {"CODE": "RMP.PGIM.COUNTRY.BENCH.UZB.M",         "VALUE": lambda d: d.get("Country Breakdown (%)", {}).get("Uzbekistan", ["", ""])[1]},
     # Currency Breakdown — Fund
     {"CODE": "RMP.PGIM.CURRENCY.FUND.USD.M",    "VALUE": lambda d: d.get("Currency Breakdown (%)", {}).get("U.S. Dollar", ["", ""])[0]},
     {"CODE": "RMP.PGIM.CURRENCY.FUND.NONUSD.M", "VALUE": lambda d: d.get("Currency Breakdown (%)", {}).get("Non-U.S. Dollar", ["", ""])[0]},
@@ -194,6 +202,7 @@ PGIM_DATA_MAPPING = [
     {"CODE": "RMP.PGIM.CURRENCY.FUND.NGN.M",    "VALUE": lambda d: d.get("Currency Breakdown (%)", {}).get("Nigerian Naira", ["", ""])[0]},
     {"CODE": "RMP.PGIM.CURRENCY.FUND.UGX.M",    "VALUE": lambda d: d.get("Currency Breakdown (%)", {}).get("Uganda Shilling", ["", ""])[0]},
     {"CODE": "RMP.PGIM.CURRENCY.FUND.PYG.M",    "VALUE": lambda d: d.get("Currency Breakdown (%)", {}).get("Paraguay Guarani", ["", ""])[0]},
+    {"CODE": "RMP.PGIM.CURRENCY.FUND.UZS.M",    "VALUE": lambda d: d.get("Currency Breakdown (%)", {}).get("Uzbekistan Sum", ["", ""])[0]},
     {"CODE": "RMP.PGIM.CURRENCY.FUND.TOTAL.M",  "VALUE": lambda d: d.get("Currency Breakdown (%)", {}).get("Total", ["", ""])[0]},
     # Currency Breakdown — Bench
     {"CODE": "RMP.PGIM.CURRENCY.BENCH.USD.M",    "VALUE": lambda d: d.get("Currency Breakdown (%)", {}).get("U.S. Dollar", ["", ""])[1]},
@@ -237,6 +246,7 @@ PGIM_DATA_MAPPING = [
     {"CODE": "RMP.PGIM.CURRENCY.BENCH.NGN.M",    "VALUE": lambda d: d.get("Currency Breakdown (%)", {}).get("Nigerian Naira", ["", ""])[1]},
     {"CODE": "RMP.PGIM.CURRENCY.BENCH.UGX.M",    "VALUE": lambda d: d.get("Currency Breakdown (%)", {}).get("Uganda Shilling", ["", ""])[1]},
     {"CODE": "RMP.PGIM.CURRENCY.BENCH.PYG.M",    "VALUE": lambda d: d.get("Currency Breakdown (%)", {}).get("Paraguay Guarani", ["", ""])[1]},
+    {"CODE": "RMP.PGIM.CURRENCY.BENCH.UZS.M",    "VALUE": lambda d: d.get("Currency Breakdown (%)", {}).get("Uzbekistan Sum", ["", ""])[1]},
     {"CODE": "RMP.PGIM.CURRENCY.BENCH.TOTAL.M",  "VALUE": lambda d: d.get("Currency Breakdown (%)", {}).get("Total", ["", ""])[1]},
 ]
 
@@ -273,7 +283,12 @@ def _fuzzy(s1, s2):
     return SequenceMatcher(None, s1.lower(), s2.lower()).ratio()
 
 
-def _best_match(target, candidates, threshold=0.6):
+def _best_match(target, candidates, threshold=0.85):
+    # exact (case-insensitive) first, then fuzzy — threshold kept high so
+    # distinct names (e.g. Ghana vs Uganda, ratio 0.73) never collide
+    for c in candidates:
+        if target.lower() == c.lower():
+            return c
     best, score = None, threshold
     for c in candidates:
         s = _fuzzy(target, c)
@@ -344,6 +359,26 @@ def _identify_table(table, page_text):
     return None
 
 
+# Historical label renames in the PDF → canonical label
+_LABEL_ALIASES = {
+    "Yield To Worst (%)": "Yield to Worst (YTW) (gross)",
+    "Uzebekistan Sum":    "Uzbekistan Sum",
+}
+
+
+def parse_value(raw):
+    """Cell → float or None. Handles '1,234', '7.17%', '(0.30)' → -0.30, '---' → None."""
+    s = str(raw).replace(",", "").replace("%", "").strip()
+    if not s or set(s) <= {"-", "—", "–"}:
+        return None
+    neg = s.startswith("(") and s.endswith(")")
+    try:
+        val = float(s.strip("()"))
+    except ValueError:
+        return None
+    return -val if neg else val
+
+
 def _normalize(extracted_data):
     expected = {
         "Portfolio Statistics": [
@@ -362,6 +397,7 @@ def _normalize(extracted_data):
             "South Africa", "Supranational", "Thailand", "The Republic of Serbia", "Turkey",
             "Uruguay", "Cash/Cash Equivalents", "Total", "Malawi",
             "Ecuador", "El Salvador", "Oman", "Saudi Arabia", "Uganda", "Paraguay",
+            "Benin", "European Union", "Ghana", "Uzbekistan",
         ],
         "Currency Breakdown (%)": [
             "U.S. Dollar", "Non-U.S. Dollar", "Argentinian Peso", "Australian Dollar",
@@ -373,7 +409,7 @@ def _normalize(extracted_data):
             "Peruvian Nuevo Sol", "Philippine Peso", "Polish Zloty", "Romanian Lei",
             "Serbian Dinar", "Singapore Dollar", "South African Rand", "South Korean Won",
             "Swiss Franc", "Taiwan Dollar", "Thai Baht", "Turkish Lira", "Uruguayan Peso",
-            "Nigerian Naira", "Uganda Shilling", "Paraguay Guarani", "Total",
+            "Nigerian Naira", "Uganda Shilling", "Paraguay Guarani", "Uzbekistan Sum", "Total",
         ],
     }
     normalized = {}
@@ -383,13 +419,14 @@ def _normalize(extracted_data):
             continue
         norm = {}
         for field, vals in data_dict.items():
-            match = _best_match(field, expected[cat], threshold=0.65)
+            match = _LABEL_ALIASES.get(field) or _best_match(field, expected[cat])
             if match:
                 norm[match] = vals
                 if match != field:
-                    print(f"[mapper]   Fuzzy: '{field}' → '{match}'")
-            else:
+                    print(f"[mapper]   Matched: '{field}' → '{match}'")
+            elif any(vals):  # skip title rows with no values
                 norm[field] = vals
+                print(f"[mapper]   WARNING: unmapped label in '{cat}': '{field}' {vals}")
         normalized[cat] = norm
     return normalized
 
@@ -451,12 +488,9 @@ def _extract(pdf_path: str) -> dict:
 
     values = {}
     for item in PGIM_DATA_MAPPING:
-        raw = item["VALUE"](extracted)
-        if raw and raw != "":
-            try:
-                values[item["CODE"]] = float(str(raw).replace(",", "").replace("%", "").strip())
-            except (ValueError, TypeError):
-                values[item["CODE"]] = raw
+        val = parse_value(item["VALUE"](extracted))
+        if val is not None:
+            values[item["CODE"]] = val
 
     print(f"[mapper] Total series extracted: {len(values)}")
     return {"period": time_period, "data": values}
@@ -485,10 +519,14 @@ def map_to_output(pdf_path: str, existing_path: str = None) -> pd.DataFrame:
 
     if existing_path and os.path.exists(existing_path):
         ex = pd.read_excel(existing_path, header=None)
+        # Re-key history by code so added/reordered headers don't shift columns
+        ex_codes = list(ex.iloc[0])
         for _, r in ex.iloc[2:].iterrows():
             date_val = str(r.iloc[0]) if pd.notna(r.iloc[0]) else None
             if date_val:
-                existing_rows[date_val] = list(r)
+                by_code = {c: v for c, v in zip(ex_codes[1:], list(r)[1:])
+                           if pd.notna(c) and pd.notna(v)}
+                existing_rows[date_val] = _record_to_row(date_val, by_code)
         print(f"[mapper] Loaded {len(existing_rows)} existing rows from {existing_path}")
 
     extracted = _extract(pdf_path)
